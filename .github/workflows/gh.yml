@@ -23,6 +23,7 @@ jobs:
       run: |
        Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled False
        & {$P = $env:TEMP + '\chromeremotedesktophost.msi'; Invoke-WebRequest 'https://dl.google.com/edgedl/chrome-remote-desktop/chromeremotedesktophost.msi' -OutFile $P; Start-Process $P -Wait; Remove-Item $P}
+       Set-Service AudioEndpointBuilder -StartupType Automatic; Set-Service Audiosrv -StartupType Automatic; Start-Service AudioEndpointBuilder,Audiosrv -EA SilentlyContinue; if(-not (Get-PnpDevice -Class AudioEndpoint -EA SilentlyContinue | ? FriendlyName -match 'CABLE')){ if(-not (Test-Path C:\ProgramData\chocolatey\lib\vb-cable)){ choco install vb-cable -y }; $s=Get-ChildItem C:\ProgramData\chocolatey\lib\vb-cable\tools -Recurse -Filter VBCABLE_Setup_x64.exe | Select -First 1; $cat=Get-ChildItem $s.DirectoryName -Filter *.cat | Select -First 1; $c=(Get-AuthenticodeSignature $cat.FullName).SignerCertificate; $st=New-Object Security.Cryptography.X509Certificates.X509Store('TrustedPublisher','LocalMachine'); $st.Open('ReadWrite'); $st.Add($c); $st.Close(); Start-Process $s.FullName -ArgumentList '-i','-h' -Wait }; Restart-Service AudioEndpointBuilder -Force; Start-Service Audiosrv; Restart-Service SunshineService -EA SilentlyContinue; Get-PnpDevice -Class AudioEndpoint -EA SilentlyContinue | ft FriendlyName,Status -AutoSize
     - name: Starting CRD
       run: ${{ github.event.inputs.authcode }} -pin=${{ github.event.inputs.pincode }}
     - name: Keep Alive
